@@ -1,7 +1,7 @@
 -- создаём таблицу scenarios
 CREATE TABLE IF NOT EXISTS scenarios (
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    hub_id VARCHAR,
+    hub_id VARCHAR NOT NULL,
     name VARCHAR,
     UNIQUE(hub_id, name)
 );
@@ -9,7 +9,7 @@ CREATE TABLE IF NOT EXISTS scenarios (
 -- создаём таблицу sensors
 CREATE TABLE IF NOT EXISTS sensors (
     id VARCHAR PRIMARY KEY,
-    hub_id VARCHAR
+    hub_id VARCHAR NOT NULL
 );
 
 -- создаём таблицу conditions
