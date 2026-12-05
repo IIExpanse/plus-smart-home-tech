@@ -1,33 +1,36 @@
 package ru.yandex.practicum.telemetry.analyzer.processor.hub.payload.impl;
 
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import ru.yandex.practicum.kafka.telemetry.event.ScenarioRemovedEventAvro;
-import ru.yandex.practicum.telemetry.analyzer.model.entity.Action;
-import ru.yandex.practicum.telemetry.analyzer.model.entity.Condition;
 import ru.yandex.practicum.telemetry.analyzer.model.entity.Scenario;
-import ru.yandex.practicum.telemetry.analyzer.model.entity.ScenarioAction;
-import ru.yandex.practicum.telemetry.analyzer.model.entity.ScenarioCondition;
 import ru.yandex.practicum.telemetry.analyzer.processor.hub.payload.HubEventPayloadProcessor;
+import ru.yandex.practicum.telemetry.analyzer.processor.hub.payload.ScenarioProcessorBase;
 import ru.yandex.practicum.telemetry.analyzer.repository.ActionRepository;
 import ru.yandex.practicum.telemetry.analyzer.repository.ConditionRepository;
 import ru.yandex.practicum.telemetry.analyzer.repository.ScenarioActionRepository;
 import ru.yandex.practicum.telemetry.analyzer.repository.ScenarioConditionRepository;
 import ru.yandex.practicum.telemetry.analyzer.repository.ScenarioRepository;
 
-import java.util.List;
 import java.util.Optional;
 
 @Slf4j
 @Component
-@RequiredArgsConstructor
-public class ScenarioRemovedPayloadProcessor implements HubEventPayloadProcessor<ScenarioRemovedEventAvro> {
+public class ScenarioRemovedPayloadProcessor extends ScenarioProcessorBase implements HubEventPayloadProcessor<ScenarioRemovedEventAvro> {
     private final ScenarioRepository scenarioRepository;
-    private final ConditionRepository conditionRepository;
-    private final ActionRepository actionRepository;
-    private final ScenarioActionRepository scenarioActionRepository;
-    private final ScenarioConditionRepository scenarioConditionRepository;
+
+    @Autowired
+    public ScenarioRemovedPayloadProcessor(
+            ConditionRepository conditionRepository,
+            ScenarioConditionRepository scenarioConditionRepository,
+            ActionRepository actionRepository,
+            ScenarioActionRepository scenarioActionRepository,
+            ScenarioRepository scenarioRepository
+    ) {
+        super(conditionRepository, scenarioConditionRepository, actionRepository, scenarioActionRepository);
+        this.scenarioRepository = scenarioRepository;
+    }
 
     @Override
     public void processEvent(String hubId, ScenarioRemovedEventAvro payload) {
@@ -51,25 +54,5 @@ public class ScenarioRemovedPayloadProcessor implements HubEventPayloadProcessor
     @Override
     public Class<ScenarioRemovedEventAvro> getPayloadType() {
         return ScenarioRemovedEventAvro.class;
-    }
-
-    private void removeActions(Long scenarioId) {
-        List<ScenarioAction> scenarioActions = scenarioActionRepository.findScenarioActionById_ScenarioId(scenarioId);
-        List<Action> actions = scenarioActions.stream()
-                .map(ScenarioAction::getAction)
-                .toList();
-
-        scenarioActionRepository.deleteAllInBatch(scenarioActions);
-        actionRepository.deleteAllInBatch(actions);
-    }
-
-    private void removeConditions(Long scenarioId) {
-        List<ScenarioCondition> scenarioConditions = scenarioConditionRepository.findScenarioConditionById_ScenarioId(scenarioId);
-        List<Condition> conditions = scenarioConditions.stream()
-                .map(ScenarioCondition::getCondition)
-                .toList();
-
-        scenarioConditionRepository.deleteAllInBatch(scenarioConditions);
-        conditionRepository.deleteAllInBatch(conditions);
     }
 }

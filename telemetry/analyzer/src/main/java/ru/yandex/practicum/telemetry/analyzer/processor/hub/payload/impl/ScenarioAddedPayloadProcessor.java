@@ -1,7 +1,7 @@
 package ru.yandex.practicum.telemetry.analyzer.processor.hub.payload.impl;
 
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import ru.yandex.practicum.kafka.telemetry.event.DeviceActionAvro;
 import ru.yandex.practicum.kafka.telemetry.event.ScenarioAddedEventAvro;
@@ -14,6 +14,7 @@ import ru.yandex.practicum.telemetry.analyzer.model.entity.ScenarioAction;
 import ru.yandex.practicum.telemetry.analyzer.model.entity.ScenarioCondition;
 import ru.yandex.practicum.telemetry.analyzer.model.entity.Sensor;
 import ru.yandex.practicum.telemetry.analyzer.processor.hub.payload.HubEventPayloadProcessor;
+import ru.yandex.practicum.telemetry.analyzer.processor.hub.payload.ScenarioProcessorBase;
 import ru.yandex.practicum.telemetry.analyzer.repository.ActionRepository;
 import ru.yandex.practicum.telemetry.analyzer.repository.ConditionRepository;
 import ru.yandex.practicum.telemetry.analyzer.repository.ScenarioActionRepository;
@@ -29,14 +30,23 @@ import java.util.stream.Collectors;
 
 @Slf4j
 @Component
-@RequiredArgsConstructor
-public class ScenarioAddedPayloadProcessor implements HubEventPayloadProcessor<ScenarioAddedEventAvro> {
+public class ScenarioAddedPayloadProcessor extends ScenarioProcessorBase implements HubEventPayloadProcessor<ScenarioAddedEventAvro> {
     private final SensorRepository sensorRepository;
     private final ScenarioRepository scenarioRepository;
-    private final ConditionRepository conditionRepository;
-    private final ScenarioConditionRepository scenarioConditionRepository;
-    private final ActionRepository actionRepository;
-    private final ScenarioActionRepository scenarioActionRepository;
+
+    @Autowired
+    public ScenarioAddedPayloadProcessor(
+            ConditionRepository conditionRepository,
+            ScenarioConditionRepository scenarioConditionRepository,
+            ActionRepository actionRepository,
+            ScenarioActionRepository scenarioActionRepository,
+            SensorRepository sensorRepository,
+            ScenarioRepository scenarioRepository
+    ) {
+        super(conditionRepository, scenarioConditionRepository, actionRepository, scenarioActionRepository);
+        this.sensorRepository = sensorRepository;
+        this.scenarioRepository = scenarioRepository;
+    }
 
     @Override
     public void processEvent(String hubId, ScenarioAddedEventAvro payload) {
@@ -53,14 +63,15 @@ public class ScenarioAddedPayloadProcessor implements HubEventPayloadProcessor<S
                     }
                     return newScenario;
                 });
-        if (scenario.getId() != null) {
-            if (log.isDebugEnabled()) {
-                log.debug("Scenario already exists, skipping: {}", scenario);
-            }
-            return;
-        }
+
         this.validateConditionsAndActions(payload.getConditions(), payload.getActions(), normalizedHubId);
-        scenario = scenarioRepository.save(scenario);
+
+        if (scenario.getId() == null) {
+            scenario = scenarioRepository.save(scenario);
+        } else {
+            this.removeActions(scenario.getId());
+            this.removeConditions(scenario.getId());
+        }
 
         this.processConditions(scenario, payload.getConditions());
         this.processActions(scenario, payload.getActions());
