@@ -89,7 +89,6 @@ public class AggregationStarter implements Closeable {
 
     private void shutdown() {
         try {
-            consumer.commitSync();
             consumer.unsubscribe();
             producer.flush();
         } finally {

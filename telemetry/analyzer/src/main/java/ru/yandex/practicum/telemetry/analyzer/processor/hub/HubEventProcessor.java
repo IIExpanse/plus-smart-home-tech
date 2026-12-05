@@ -74,7 +74,6 @@ public class HubEventProcessor implements Runnable, Closeable {
 
     private void shutdown() {
         try {
-            consumer.commitSync();
             consumer.unsubscribe();
         } finally {
             log.info("Closing consumer");
