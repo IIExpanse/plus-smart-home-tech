@@ -53,15 +53,13 @@ public class SnapshotProcessor implements Runnable, Closeable {
                 if (log.isTraceEnabled()) {
                     log.trace("Polled {} records", consumerRecords.count());
                 }
-                // по условию - повторная обработка снапшота нежелательна
-                // лучшим вариантом является ведение лога обработки в БД, но DDL скрипт в ТЗ задан готовый
-                consumer.commitSync();
 
                 if (!consumerRecords.isEmpty()) {
                     StreamSupport.stream(consumerRecords.spliterator(), false)
                             .forEach(consumerRecord -> analyzerService
                                     .processSnapshot(consumerRecord.value())
                             );
+                    consumer.commitSync();
                 }
             }
 
@@ -76,7 +74,6 @@ public class SnapshotProcessor implements Runnable, Closeable {
 
     private void shutdown() {
         try {
-            consumer.commitSync();
             consumer.unsubscribe();
         } finally {
             log.info("Closing consumer");
