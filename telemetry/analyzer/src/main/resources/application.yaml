@@ -44,12 +44,14 @@ analyzer:
     consumer:
       poll-timeout-ms: 1000
       hub-event:
+        auto-commit-enabled: ${HUB_EVENT_AUTO_COMMIT_ENABLED:false}
         bootstrap-servers: ${analyzer.kafka.bootstrap-servers}
         group-id: analyzer-service-hub-event
         topic: telemetry.hubs.v1
         key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
         value-deserializer: ru.yandex.practicum.telemetry.analyzer.deserializer.avro.HubEventDeserializer
       sensor-snapshot:
+        auto-commit-enabled: ${SENSOR_SNAPSHOT_AUTO_COMMIT_ENABLED:false}
         bootstrap-servers: ${analyzer.kafka.bootstrap-servers}
         group-id: analyzer-service-sensor-snapshot
         topic: telemetry.snapshots.v1

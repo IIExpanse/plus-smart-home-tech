@@ -13,6 +13,7 @@ aggregator:
     consumer:
       poll-timeout-ms: 1000
       sensor-event:
+        auto-commit-enabled: ${SENSOR_EVENT_AUTO_COMMIT_ENABLED:false}
         bootstrap-servers: ${aggregator.kafka.bootstrap-servers}
         group-id: ${aggregator.kafka.group-id}
         topic: telemetry.sensors.v1
