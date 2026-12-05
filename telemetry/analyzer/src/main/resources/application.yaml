@@ -41,18 +41,17 @@ grpc:
 analyzer:
   kafka:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
-    group-id: analyzer-service
     consumer:
       poll-timeout-ms: 1000
       hub-event:
         bootstrap-servers: ${analyzer.kafka.bootstrap-servers}
-        group-id: ${analyzer.kafka.group-id}
+        group-id: analyzer-service-hub-event
         topic: telemetry.hubs.v1
         key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
         value-deserializer: ru.yandex.practicum.telemetry.analyzer.deserializer.avro.HubEventDeserializer
       sensor-snapshot:
         bootstrap-servers: ${analyzer.kafka.bootstrap-servers}
-        group-id: ${analyzer.kafka.group-id}
+        group-id: analyzer-service-sensor-snapshot
         topic: telemetry.snapshots.v1
         key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
         value-deserializer: ru.yandex.practicum.telemetry.analyzer.deserializer.avro.SensorsEventDeserializer
