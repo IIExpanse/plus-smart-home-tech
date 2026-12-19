@@ -2,10 +2,20 @@ spring:
   application:
     name: analyzer
   config:
-    import: configserver:http://${CONFIG_SERVER_HOST:localhost}:${CONFIG_SERVER_PORT:8888}
+    import: "configserver:"
   cloud:
     config:
       fail-fast: true
-    retry:
-      useRandomPolicy: true
-      max-interval: 6000
+      retry:
+        useRandomPolicy: true
+        max-interval: 6000
+      discovery:
+        enabled: true
+        serviceId: config-server
+
+eureka:
+  instance:
+    hostname: ${HOST_NAME:localhost}
+  client:
+    serviceUrl:
+      defaultZone: http://${SERVICE_REGISTRY_HOST:localhost}:${SERVICE_REGISTRY_PORT:8761}/eureka/

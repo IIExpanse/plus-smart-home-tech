@@ -12,3 +12,10 @@ spring:
         native:
           searchLocations:
             - classpath:config/telemetry/{application}
+
+eureka:
+  instance:
+    hostname: ${HOST_NAME:localhost}
+  client:
+    serviceUrl:
+      defaultZone: http://${SERVICE_REGISTRY_HOST:localhost}:${SERVICE_REGISTRY_PORT:8761}/eureka/
